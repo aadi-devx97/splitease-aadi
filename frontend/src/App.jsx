@@ -1,10 +1,7 @@
+import ExpensePage from './pages/ExpensePage'
+
 function App() {
-  return (
-    <div>
-      <h1>SplitEasy</h1>
-      <p>Flatmates. Expenses. Sorted.</p>
-    </div>
-  )
+  return <ExpensePage />
 }
 
 export default App

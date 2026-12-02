@@ -1,0 +1,62 @@
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 0;
+  border-bottom: 1px solid #e4dfd5;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: #292820;
+  color: #f5f0e6;
+  border-radius: 10px 10px 10px 3px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.brand-name {
+  color: #292820;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+
+.header-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  border: 1px solid #e4dfd5;
+  border-radius: 30px;
+  color: #777365;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background: #75816a;
+  border-radius: 50%;
+}
+
+@media (max-width: 480px) {
+  .app-header {
+    padding: 18px 0;
+  }
+
+  .brand-name {
+    font-size: 20px;
+  }
+}
