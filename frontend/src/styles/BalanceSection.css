@@ -1,0 +1,157 @@
+
+.balance-section {
+  margin-top: 42px;
+  padding: 36px 0 50px;
+  border-bottom: 1px solid #dcd5c8;
+}
+
+.balance-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.balance-heading .eyebrow {
+  margin-bottom: 8px;
+}
+
+.balance-heading h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 25px;
+  font-weight: 400;
+}
+
+.balance-count {
+  color: #8b8578;
+  font-size: 12px;
+}
+
+.balance-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  padding: 22px 0;
+  border-top: 1px solid #dcd5c8;
+  border-bottom: 1px solid #dcd5c8;
+}
+
+.balance-summary div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.balance-summary span {
+  color: #8b8578;
+  font-size: 12px;
+}
+
+.balance-summary strong {
+  color: #292820;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 25px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.balance-list {
+  margin-top: 12px;
+}
+
+.balance-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 78px;
+  padding: 13px 0;
+  border-bottom: 1px solid #e4dfd5;
+}
+
+.balance-member {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.balance-avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e8dfd0;
+  color: #806047;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+}
+
+.balance-member div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.balance-member strong {
+  color: #39372f;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.balance-member div span {
+  color: #8b8578;
+  font-size: 12px;
+}
+
+.balance-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.balance-result strong {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.balance-result span {
+  color: #8b8578;
+  font-size: 11px;
+}
+
+.balance-positive {
+  color: #687c5d;
+}
+
+.balance-negative {
+  color: #a36f50;
+}
+
+.balance-settled {
+  color: #777365;
+}
+
+.balance-notice {
+  padding: 20px 0;
+  color: #8b8578;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+@media (max-width: 480px) {
+  .balance-summary {
+    gap: 15px;
+  }
+
+  .balance-summary strong {
+    font-size: 21px;
+  }
+
+  .balance-row {
+    gap: 10px;
+  }
+}

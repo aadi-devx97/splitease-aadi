@@ -1,13 +1,23 @@
-
 import { useState } from 'react'
 import Header from '../components/Header'
 import GroupSection from '../components/GroupSection'
 import ExpenseForm from '../components/ExpenseForm'
+import ExpenseList from '../components/ExpenseList'
+import BalanceSection from '../components/BalanceSection'
+import {
+  calculateTotalSpent,
+  calculateEqualShare,
+  calculateBalances,
+} from '../utils/expenseCalculations'
 import '../styles/ExpensePage.css'
 
 function ExpensePage() {
   const [members, setMembers] = useState([])
   const [expenses, setExpenses] = useState([])
+
+  const totalSpent = calculateTotalSpent(expenses)
+  const equalShare = calculateEqualShare(totalSpent, members.length)
+  const balances = calculateBalances(members, expenses)
 
   function handleAddMember(name) {
     setMembers(previousMembers => [...previousMembers, name])
@@ -21,6 +31,12 @@ function ExpensePage() {
 
   function handleAddExpense(expense) {
     setExpenses(previousExpenses => [...previousExpenses, expense])
+  }
+
+  function handleDeleteExpense(id) {
+    setExpenses(previousExpenses =>
+      previousExpenses.filter(expense => expense.id !== id)
+    )
   }
 
   return (
@@ -64,6 +80,17 @@ function ExpensePage() {
           <ExpenseForm
             members={members}
             onAddExpense={handleAddExpense}
+          />
+
+          <ExpenseList
+            expenses={expenses}
+            onDeleteExpense={handleDeleteExpense}
+          />
+
+          <BalanceSection
+            balances={balances}
+            totalSpent={totalSpent}
+            equalShare={equalShare}
           />
         </section>
       </div>
