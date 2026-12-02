@@ -1,0 +1,131 @@
+
+.expense-form-section {
+  margin-top: 42px;
+  padding: 36px 0;
+  border-bottom: 1px solid #dcd5c8;
+}
+
+.expense-form-heading {
+  margin-bottom: 25px;
+}
+
+.expense-form-heading .eyebrow {
+  margin-bottom: 8px;
+}
+
+.expense-form-heading h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 25px;
+  font-weight: 400;
+}
+
+.expense-form {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr auto;
+  align-items: end;
+  gap: 15px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.form-field label {
+  color: #777365;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 13px 12px;
+  background: transparent;
+  border: 1px solid #d4cbbb;
+  border-radius: 3px;
+  outline: none;
+  color: #292820;
+  font-size: 13px;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  border-color: #a36f50;
+}
+
+.form-field input::placeholder {
+  color: #a39b8d;
+}
+
+.form-field select {
+  cursor: pointer;
+}
+
+.add-expense-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 13px 17px;
+  background: #a36f50;
+  border: 1px solid #a36f50;
+  border-radius: 3px;
+  color: #fffaf2;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.add-expense-button:hover {
+  background: #875b41;
+}
+
+.add-expense-button span {
+  font-size: 16px;
+}
+
+.form-error {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  color: #a34f3e;
+  font-size: 12px;
+}
+
+.form-notice {
+  padding: 16px 0;
+  color: #8b8578;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+@media (max-width: 850px) {
+  .expense-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .description-field {
+    grid-column: 1 / -1;
+  }
+
+  .add-expense-button {
+    align-self: end;
+  }
+}
+
+@media (max-width: 480px) {
+  .expense-form {
+    grid-template-columns: 1fr;
+  }
+
+  .description-field {
+    grid-column: auto;
+  }
+
+  .add-expense-button {
+    width: fit-content;
+  }
+}

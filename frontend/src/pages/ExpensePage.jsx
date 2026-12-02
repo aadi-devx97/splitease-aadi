@@ -1,8 +1,28 @@
 
+import { useState } from 'react'
 import Header from '../components/Header'
+import GroupSection from '../components/GroupSection'
+import ExpenseForm from '../components/ExpenseForm'
 import '../styles/ExpensePage.css'
 
 function ExpensePage() {
+  const [members, setMembers] = useState([])
+  const [expenses, setExpenses] = useState([])
+
+  function handleAddMember(name) {
+    setMembers(previousMembers => [...previousMembers, name])
+  }
+
+  function handleRemoveMember(name) {
+    setMembers(previousMembers =>
+      previousMembers.filter(member => member !== name)
+    )
+  }
+
+  function handleAddExpense(expense) {
+    setExpenses(previousExpenses => [...previousExpenses, expense])
+  }
+
   return (
     <main className="expense-page">
       <div className="page-container">
@@ -30,15 +50,21 @@ function ExpensePage() {
               <h2>The household ledger</h2>
             </div>
 
-            <span className="member-count">0 members</span>
-          </div>
-
-          <div className="empty-state">
-            <p>Your household starts here.</p>
-            <span>
-              Add your flatmates to start tracking shared expenses.
+            <span className="member-count">
+              {members.length} {members.length === 1 ? 'member' : 'members'}
             </span>
           </div>
+
+          <GroupSection
+            members={members}
+            onAddMember={handleAddMember}
+            onRemoveMember={handleRemoveMember}
+          />
+
+          <ExpenseForm
+            members={members}
+            onAddExpense={handleAddExpense}
+          />
         </section>
       </div>
     </main>
