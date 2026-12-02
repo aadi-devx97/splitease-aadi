@@ -1,4 +1,5 @@
-import { useState } from 'react'
+
+import { useState, useEffect } from 'react'
 import Header from '../components/Header'
 import GroupSection from '../components/GroupSection'
 import ExpenseForm from '../components/ExpenseForm'
@@ -11,9 +12,26 @@ import {
 } from '../utils/expenseCalculations'
 import '../styles/ExpensePage.css'
 
+function loadSavedData(key) {
+  try {
+    const savedData = localStorage.getItem(key)
+    return savedData ? JSON.parse(savedData) : []
+  } catch {
+    return []
+  }
+}
+
 function ExpensePage() {
-  const [members, setMembers] = useState([])
-  const [expenses, setExpenses] = useState([])
+  const [members, setMembers] = useState(() => loadSavedData('spliteasy-members'))
+  const [expenses, setExpenses] = useState(() => loadSavedData('spliteasy-expenses'))
+
+  useEffect(() => {
+    localStorage.setItem('spliteasy-members', JSON.stringify(members))
+  }, [members])
+
+  useEffect(() => {
+    localStorage.setItem('spliteasy-expenses', JSON.stringify(expenses))
+  }, [expenses])
 
   const totalSpent = calculateTotalSpent(expenses)
   const equalShare = calculateEqualShare(totalSpent, members.length)
@@ -24,6 +42,17 @@ function ExpensePage() {
   }
 
   function handleRemoveMember(name) {
+    const hasExistingExpenses = expenses.some(
+      expense => expense.paidBy === name
+    )
+
+    if (hasExistingExpenses) {
+      alert(
+        `${name} has recorded expenses. Delete their expenses before removing this member.`
+      )
+      return
+    }
+
     setMembers(previousMembers =>
       previousMembers.filter(member => member !== name)
     )
