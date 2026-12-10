@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react'
 import Header from '../components/Header'
 import GroupSection from '../components/GroupSection'
@@ -23,12 +22,12 @@ import '../styles/ExpensePage.css'
 function ExpensePage() {
   const [members, setMembers] = useState([])
   const [expenses, setExpenses] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
 
   async function loadData() {
     try {
-      setLoading(true)
+      setStatus('loading')
       setError('')
 
       const [peopleResponse, expensesResponse] = await Promise.all([
@@ -38,10 +37,10 @@ function ExpensePage() {
 
       setMembers(peopleResponse.data.map(person => person.name))
       setExpenses(expensesResponse.data)
+      setStatus('ready')
     } catch (error) {
-      setError(error.message)
-    } finally {
-      setLoading(false)
+      setError(error.message || 'Unable to connect to the server.')
+      setStatus('error')
     }
   }
 
@@ -60,6 +59,7 @@ function ExpensePage() {
       setMembers(previousMembers => [...previousMembers, response.data.name])
     } catch (error) {
       setError(error.message)
+      throw error
     }
   }
 
@@ -69,21 +69,23 @@ function ExpensePage() {
     )
 
     if (hasExistingExpenses) {
-      alert(`${name} has recorded expenses. Their expenses will also be deleted.`)
+      const confirmed = window.confirm(
+        `${name} has recorded expenses. Removing them will also delete those expenses. Continue?`
+      )
+
+      if (!confirmed) return
     }
 
     try {
       setError('')
-      const person = members.find(member => member === name)
 
       const peopleResponse = await getPeople()
       const matchingPerson = peopleResponse.data.find(
-        item => item.name === person
+        person => person.name === name
       )
 
       if (!matchingPerson) {
-        setError('Person not found.')
-        return
+        throw new Error('Person not found.')
       }
 
       await deletePerson(matchingPerson._id)
@@ -107,6 +109,7 @@ function ExpensePage() {
       setExpenses(previousExpenses => [response.data, ...previousExpenses])
     } catch (error) {
       setError(error.message)
+      throw error
     }
   }
 
@@ -123,11 +126,40 @@ function ExpensePage() {
     }
   }
 
-  if (loading) {
+  if (status === 'loading') {
     return (
       <main className="expense-page">
         <div className="page-container">
-          <p>Loading your household data...</p>
+          <div className="connection-state">
+            <p className="eyebrow">YOUR SHARED HOME</p>
+            <h2>Preparing your household...</h2>
+            <p>
+              Connecting to the server and retrieving your latest expenses.
+              This may take a little longer if the server has been inactive.
+            </p>
+            <span className="connection-spinner" aria-label="Loading" />
+          </div>
+        </div>
+      </main>
+    )
+  }
+
+  if (status === 'error') {
+    return (
+      <main className="expense-page">
+        <div className="page-container">
+          <div className="connection-state">
+            <p className="eyebrow">CONNECTION INTERRUPTED</p>
+            <h2>We couldn't reach your household.</h2>
+            <p>{error}</p>
+            <p>
+              Your data hasn't been replaced with empty information.
+              Check your connection and try again.
+            </p>
+            <button type="button" onClick={loadData}>
+              Try again
+            </button>
+          </div>
         </div>
       </main>
     )
@@ -140,13 +172,11 @@ function ExpensePage() {
 
         <section className="page-intro">
           <p className="eyebrow">YOUR SHARED HOME</p>
-
           <h1>
             Living together.
             <br />
             <span>Keeping things fair.</span>
           </h1>
-
           <p className="intro-description">
             Keep track of household expenses and make sure
             everyone pays their fair share.

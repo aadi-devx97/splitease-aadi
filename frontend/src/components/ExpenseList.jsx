@@ -1,10 +1,22 @@
+import { useState } from 'react'
 import '../styles/ExpenseList.css'
 
 function ExpenseList({ expenses, onDeleteExpense }) {
+  const [deletingId, setDeletingId] = useState(null)
+
   const totalSpent = expenses.reduce(
     (total, expense) => total + expense.amount,
     0
   )
+
+  async function handleDelete(id) {
+    try {
+      setDeletingId(id)
+      await onDeleteExpense(id)
+    } finally {
+      setDeletingId(null)
+    }
+  }
 
   return (
     <section className="expense-list-section">
@@ -34,32 +46,37 @@ function ExpenseList({ expenses, onDeleteExpense }) {
               <span></span>
             </div>
 
-            {expenses.map(expense => (
-              <div className="expense-row" key={expense._id}>
-                <div className="expense-description">
-                  <span className="expense-icon">₹</span>
-                  <span>{expense.description}</span>
+            {expenses.map(expense => {
+              const isDeleting = deletingId === expense._id
+
+              return (
+                <div className="expense-row" key={expense._id}>
+                  <div className="expense-description">
+                    <span className="expense-icon">₹</span>
+                    <span>{expense.description}</span>
+                  </div>
+
+                  <span className="expense-payer">{expense.paidBy}</span>
+
+                  <span className="expense-amount">
+                    ₹{expense.amount.toLocaleString('en-IN', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </span>
+
+                  <button
+                    type="button"
+                    className="delete-expense"
+                    onClick={() => handleDelete(expense._id)}
+                    disabled={deletingId !== null}
+                    aria-label={`Delete ${expense.description}`}
+                  >
+                    {isDeleting ? 'Deleting...' : 'Delete'}
+                  </button>
                 </div>
-
-                <span className="expense-payer">{expense.paidBy}</span>
-
-                <span className="expense-amount">
-                  ₹{expense.amount.toLocaleString('en-IN', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
-                </span>
-
-                <button
-                  type="button"
-                  className="delete-expense"
-                  onClick={() => onDeleteExpense(expense._id)}
-                  aria-label={`Delete ${expense.description}`}
-                >
-                  Delete
-                </button>
-              </div>
-            ))}
+              )
+            })}
           </div>
 
           <div className="expense-list-total">

@@ -4,6 +4,8 @@ import '../styles/GroupSection.css'
 function GroupSection({ members, onAddMember, onRemoveMember }) {
   const [name, setName] = useState('')
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [removingName, setRemovingName] = useState(null)
 
   async function handleAddMember() {
     const trimmedName = name.trim()
@@ -23,9 +25,28 @@ function GroupSection({ members, onAddMember, onRemoveMember }) {
       return
     }
 
-    await onAddMember(trimmedName)
-    setName('')
-    setError('')
+    try {
+      setSubmitting(true)
+      setError('')
+      await onAddMember(trimmedName)
+      setName('')
+    } catch (error) {
+      setError(error.message || 'Unable to add this member. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  async function handleRemoveMember(member) {
+    try {
+      setRemovingName(member)
+      setError('')
+      await onRemoveMember(member)
+    } catch (error) {
+      setError(error.message || 'Unable to remove this member. Please try again.')
+    } finally {
+      setRemovingName(null)
+    }
   }
 
   return (
@@ -46,6 +67,7 @@ function GroupSection({ members, onAddMember, onRemoveMember }) {
           type="text"
           placeholder="Enter a flatmate's name"
           value={name}
+          disabled={submitting || members.length >= 6 || removingName !== null}
           onChange={event => {
             setName(event.target.value)
             setError('')
@@ -59,13 +81,13 @@ function GroupSection({ members, onAddMember, onRemoveMember }) {
         <button
           type="button"
           onClick={handleAddMember}
-          disabled={members.length >= 6}
+          disabled={submitting || members.length >= 6 || removingName !== null}
         >
-          + Add member
+          {submitting ? 'Adding...' : '+ Add member'}
         </button>
       </div>
 
-      {error && <p className="group-error">{error}</p>}
+      {error && <p className="group-error" role="alert">{error}</p>}
 
       <div className="member-list">
         {members.length === 0 ? (
@@ -73,24 +95,29 @@ function GroupSection({ members, onAddMember, onRemoveMember }) {
             No flatmates added yet. Start by adding the people you share expenses with.
           </p>
         ) : (
-          members.map(member => (
-            <div className="member-row" key={member}>
-              <div className="member-avatar">
-                {member.charAt(0).toUpperCase()}
+          members.map(member => {
+            const isRemoving = removingName === member
+
+            return (
+              <div className="member-row" key={member}>
+                <div className="member-avatar">
+                  {member.charAt(0).toUpperCase()}
+                </div>
+
+                <span className="member-name">{member}</span>
+
+                <button
+                  type="button"
+                  className="remove-member"
+                  onClick={() => handleRemoveMember(member)}
+                  disabled={removingName !== null || submitting}
+                  aria-label={`Remove ${member}`}
+                >
+                  {isRemoving ? 'Removing...' : 'Remove'}
+                </button>
               </div>
-
-              <span className="member-name">{member}</span>
-
-              <button
-                type="button"
-                className="remove-member"
-                onClick={() => onRemoveMember(member)}
-                aria-label={`Remove ${member}`}
-              >
-                Remove
-              </button>
-            </div>
-          ))
+            )
+          })
         )}
       </div>
     </section>

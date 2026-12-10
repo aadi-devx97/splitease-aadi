@@ -11,6 +11,8 @@ function ExpenseForm({ members, onAddExpense }) {
   async function handleSubmit(event) {
     event.preventDefault()
 
+    if (submitting) return
+
     const trimmedDescription = description.trim()
     const numericAmount = Number(amount)
 
@@ -43,7 +45,7 @@ function ExpenseForm({ members, onAddExpense }) {
       setAmount('')
       setPaidBy('')
     } catch (error) {
-      setError(error.message)
+      setError(error.message || 'Unable to save the expense. Please try again.')
     } finally {
       setSubmitting(false)
     }
@@ -69,6 +71,7 @@ function ExpenseForm({ members, onAddExpense }) {
               type="text"
               placeholder="e.g. Monthly electricity bill"
               value={description}
+              disabled={submitting}
               onChange={event => {
                 setDescription(event.target.value)
                 setError('')
@@ -86,6 +89,7 @@ function ExpenseForm({ members, onAddExpense }) {
               step="0.01"
               placeholder="0.00"
               value={amount}
+              disabled={submitting}
               onChange={event => {
                 setAmount(event.target.value)
                 setError('')
@@ -98,6 +102,7 @@ function ExpenseForm({ members, onAddExpense }) {
             <select
               id="expense-payer"
               value={paidBy}
+              disabled={submitting}
               onChange={event => {
                 setPaidBy(event.target.value)
                 setError('')
@@ -117,10 +122,16 @@ function ExpenseForm({ members, onAddExpense }) {
             className="add-expense-button"
             disabled={submitting}
           >
-            {submitting ? 'Adding...' : 'Add expense'} <span>↗</span>
+            {submitting ? 'Saving expense...' : 'Add expense'} <span>↗</span>
           </button>
 
-          {error && <p className="form-error">{error}</p>}
+          {submitting && (
+            <p className="form-notice" role="status">
+              Please wait while we save your expense.
+            </p>
+          )}
+
+          {error && <p className="form-error" role="alert">{error}</p>}
         </form>
       )}
     </section>
