@@ -10,61 +10,126 @@ import {
   calculateEqualShare,
   calculateBalances,
 } from '../utils/expenseCalculations'
+import {
+  getPeople,
+  addPerson,
+  deletePerson,
+  getExpenses,
+  addExpense,
+  deleteExpense,
+} from '../services/api'
 import '../styles/ExpensePage.css'
 
-function loadSavedData(key) {
-  try {
-    const savedData = localStorage.getItem(key)
-    return savedData ? JSON.parse(savedData) : []
-  } catch {
-    return []
-  }
-}
-
 function ExpensePage() {
-  const [members, setMembers] = useState(() => loadSavedData('spliteasy-members'))
-  const [expenses, setExpenses] = useState(() => loadSavedData('spliteasy-expenses'))
+  const [members, setMembers] = useState([])
+  const [expenses, setExpenses] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  async function loadData() {
+    try {
+      setLoading(true)
+      setError('')
+
+      const [peopleResponse, expensesResponse] = await Promise.all([
+        getPeople(),
+        getExpenses(),
+      ])
+
+      setMembers(peopleResponse.data.map(person => person.name))
+      setExpenses(expensesResponse.data)
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   useEffect(() => {
-    localStorage.setItem('spliteasy-members', JSON.stringify(members))
-  }, [members])
-
-  useEffect(() => {
-    localStorage.setItem('spliteasy-expenses', JSON.stringify(expenses))
-  }, [expenses])
+    loadData()
+  }, [])
 
   const totalSpent = calculateTotalSpent(expenses)
   const equalShare = calculateEqualShare(totalSpent, members.length)
   const balances = calculateBalances(members, expenses)
 
-  function handleAddMember(name) {
-    setMembers(previousMembers => [...previousMembers, name])
+  async function handleAddMember(name) {
+    try {
+      setError('')
+      const response = await addPerson(name)
+      setMembers(previousMembers => [...previousMembers, response.data.name])
+    } catch (error) {
+      setError(error.message)
+    }
   }
 
-  function handleRemoveMember(name) {
+  async function handleRemoveMember(name) {
     const hasExistingExpenses = expenses.some(
       expense => expense.paidBy === name
     )
 
     if (hasExistingExpenses) {
-      alert(
-        `${name} has recorded expenses. Delete their expenses before removing this member.`
-      )
-      return
+      alert(`${name} has recorded expenses. Their expenses will also be deleted.`)
     }
 
-    setMembers(previousMembers =>
-      previousMembers.filter(member => member !== name)
-    )
+    try {
+      setError('')
+      const person = members.find(member => member === name)
+
+      const peopleResponse = await getPeople()
+      const matchingPerson = peopleResponse.data.find(
+        item => item.name === person
+      )
+
+      if (!matchingPerson) {
+        setError('Person not found.')
+        return
+      }
+
+      await deletePerson(matchingPerson._id)
+
+      setMembers(previousMembers =>
+        previousMembers.filter(member => member !== name)
+      )
+
+      setExpenses(previousExpenses =>
+        previousExpenses.filter(expense => expense.paidBy !== name)
+      )
+    } catch (error) {
+      setError(error.message)
+    }
   }
 
-  function handleAddExpense(expense) {
-    setExpenses(previousExpenses => [...previousExpenses, expense])
+  async function handleAddExpense(expense) {
+    try {
+      setError('')
+      const response = await addExpense(expense)
+      setExpenses(previousExpenses => [response.data, ...previousExpenses])
+    } catch (error) {
+      setError(error.message)
+    }
   }
 
-  function handleDeleteExpense(id) {
-    setExpenses(previousExpenses =>
-      previousExpenses.filter(expense => expense.id !== id)
+  async function handleDeleteExpense(id) {
+    try {
+      setError('')
+      await deleteExpense(id)
+
+      setExpenses(previousExpenses =>
+        previousExpenses.filter(expense => expense._id !== id)
+      )
+    } catch (error) {
+      setError(error.message)
+    }
+  }
+
+  if (loading) {
+    return (
+      <main className="expense-page">
+        <div className="page-container">
+          <p>Loading your household data...</p>
+        </div>
+      </main>
     )
   }
 
@@ -87,6 +152,12 @@ function ExpensePage() {
             everyone pays their fair share.
           </p>
         </section>
+
+        {error && (
+          <p role="alert" className="form-error">
+            {error}
+          </p>
+        )}
 
         <section className="dashboard-content">
           <div className="section-heading">

@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import '../styles/GroupSection.css'
 
@@ -6,7 +5,7 @@ function GroupSection({ members, onAddMember, onRemoveMember }) {
   const [name, setName] = useState('')
   const [error, setError] = useState('')
 
-  function handleAddMember() {
+  async function handleAddMember() {
     const trimmedName = name.trim()
 
     if (!trimmedName) {
@@ -24,7 +23,7 @@ function GroupSection({ members, onAddMember, onRemoveMember }) {
       return
     }
 
-    onAddMember(trimmedName)
+    await onAddMember(trimmedName)
     setName('')
     setError('')
   }
@@ -74,7 +73,7 @@ function GroupSection({ members, onAddMember, onRemoveMember }) {
             No flatmates added yet. Start by adding the people you share expenses with.
           </p>
         ) : (
-          members.map((member, index) => (
+          members.map(member => (
             <div className="member-row" key={member}>
               <div className="member-avatar">
                 {member.charAt(0).toUpperCase()}

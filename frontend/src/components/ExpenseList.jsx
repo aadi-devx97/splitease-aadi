@@ -1,4 +1,3 @@
-
 import '../styles/ExpenseList.css'
 
 function ExpenseList({ expenses, onDeleteExpense }) {
@@ -36,7 +35,7 @@ function ExpenseList({ expenses, onDeleteExpense }) {
             </div>
 
             {expenses.map(expense => (
-              <div className="expense-row" key={expense.id}>
+              <div className="expense-row" key={expense._id}>
                 <div className="expense-description">
                   <span className="expense-icon">₹</span>
                   <span>{expense.description}</span>
@@ -54,7 +53,7 @@ function ExpenseList({ expenses, onDeleteExpense }) {
                 <button
                   type="button"
                   className="delete-expense"
-                  onClick={() => onDeleteExpense(expense.id)}
+                  onClick={() => onDeleteExpense(expense._id)}
                   aria-label={`Delete ${expense.description}`}
                 >
                   Delete

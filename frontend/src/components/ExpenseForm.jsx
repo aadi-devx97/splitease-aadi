@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import '../styles/ExpenseForm.css'
 
@@ -7,8 +6,9 @@ function ExpenseForm({ members, onAddExpense }) {
   const [amount, setAmount] = useState('')
   const [paidBy, setPaidBy] = useState('')
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
     const trimmedDescription = description.trim()
@@ -29,17 +29,24 @@ function ExpenseForm({ members, onAddExpense }) {
       return
     }
 
-    onAddExpense({
-      id: crypto.randomUUID(),
-      description: trimmedDescription,
-      amount: numericAmount,
-      paidBy,
-    })
+    try {
+      setSubmitting(true)
+      setError('')
 
-    setDescription('')
-    setAmount('')
-    setPaidBy('')
-    setError('')
+      await onAddExpense({
+        description: trimmedDescription,
+        amount: numericAmount,
+        paidBy,
+      })
+
+      setDescription('')
+      setAmount('')
+      setPaidBy('')
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -105,8 +112,12 @@ function ExpenseForm({ members, onAddExpense }) {
             </select>
           </div>
 
-          <button type="submit" className="add-expense-button">
-            Add expense <span>↗</span>
+          <button
+            type="submit"
+            className="add-expense-button"
+            disabled={submitting}
+          >
+            {submitting ? 'Adding...' : 'Add expense'} <span>↗</span>
           </button>
 
           {error && <p className="form-error">{error}</p>}
