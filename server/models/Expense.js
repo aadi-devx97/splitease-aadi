@@ -20,6 +20,12 @@ const expenseSchema = new mongoose.Schema(
       trim: true,
     },
 
+    group: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Group',
+      required: [true, 'Expense must belong to a group'],
+    },
+
     date: {
       type: Date,
       default: Date.now,

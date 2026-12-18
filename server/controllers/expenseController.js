@@ -1,19 +1,37 @@
 import Expense from '../models/Expense.js'
-import Person from '../models/Person.js'
+import Group from '../models/Group.js'
+
+const findUserGroup = async (groupId, userId) => {
+  return Group.findOne({
+    _id: groupId,
+    owner: userId,
+  })
+}
 
 export const getExpenses = async (req, res) => {
   try {
-    const expenses = await Expense.find().sort({ createdAt: -1 })
+    const group = await findUserGroup(req.params.groupId, req.user._id)
 
-    res.status(200).json({
+    if (!group) {
+      return res.status(404).json({
+        success: false,
+        message: 'Group not found',
+      })
+    }
+
+    const expenses = await Expense.find({
+      group: group._id,
+    }).sort({ createdAt: -1 })
+
+    return res.status(200).json({
       success: true,
       count: expenses.length,
       data: expenses,
     })
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Unable to retrieve expenses',
     })
   }
 }
@@ -22,7 +40,21 @@ export const addExpense = async (req, res) => {
   try {
     const { description, amount, paidBy } = req.body
 
-    if (!description?.trim() || !paidBy?.trim()) {
+    const group = await findUserGroup(req.params.groupId, req.user._id)
+
+    if (!group) {
+      return res.status(404).json({
+        success: false,
+        message: 'Group not found',
+      })
+    }
+
+    if (
+      typeof description !== 'string' ||
+      !description.trim() ||
+      typeof paidBy !== 'string' ||
+      !paidBy.trim()
+    ) {
       return res.status(400).json({
         success: false,
         message: 'Description and payer are required',
@@ -34,52 +66,75 @@ export const addExpense = async (req, res) => {
     if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
       return res.status(400).json({
         success: false,
-        message: 'Amount must be a valid number greater than 0',
+        message: 'Amount must be greater than 0',
       })
     }
 
-    const person = await Person.findOne({
-      name: { $regex: `^${paidBy.trim()}$`, $options: 'i' },
-    })
+    const member = group.members.find(
+      (name) => name.toLowerCase() === paidBy.trim().toLowerCase()
+    )
 
-    if (!person) {
-      return res.status(404).json({
+    if (!member) {
+      return res.status(400).json({
         success: false,
-        message: 'Payer does not exist in this group',
+        message: 'Payer must be a member of this group',
       })
     }
 
     const expense = await Expense.create({
       description: description.trim(),
       amount: numericAmount,
-      paidBy: person.name,
+      paidBy: member,
+      group: group._id,
     })
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: 'Expense added successfully',
       data: expense,
     })
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Unable to add expense',
     })
   }
 }
 
 export const updateExpense = async (req, res) => {
   try {
+    const group = await findUserGroup(req.params.groupId, req.user._id)
+
+    if (!group) {
+      return res.status(404).json({
+        success: false,
+        message: 'Group not found',
+      })
+    }
+
+    const expense = await Expense.findOne({
+      _id: req.params.expenseId,
+      group: group._id,
+    })
+
+    if (!expense) {
+      return res.status(404).json({
+        success: false,
+        message: 'Expense not found',
+      })
+    }
+
     const { description, amount, paidBy } = req.body
 
-    if (
-      description !== undefined &&
-      (typeof description !== 'string' || !description.trim())
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: 'Description cannot be empty',
-      })
+    if (description !== undefined) {
+      if (typeof description !== 'string' || !description.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: 'Description cannot be empty',
+        })
+      }
+
+      expense.description = description.trim()
     }
 
     if (amount !== undefined) {
@@ -88,19 +143,11 @@ export const updateExpense = async (req, res) => {
       if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
         return res.status(400).json({
           success: false,
-          message: 'Amount must be a valid number greater than 0',
+          message: 'Amount must be greater than 0',
         })
       }
-    }
 
-    const updates = {}
-
-    if (description !== undefined) {
-      updates.description = description.trim()
-    }
-
-    if (amount !== undefined) {
-      updates.amount = Number(amount)
+      expense.amount = numericAmount
     }
 
     if (paidBy !== undefined) {
@@ -111,51 +158,50 @@ export const updateExpense = async (req, res) => {
         })
       }
 
-      const person = await Person.findOne({
-        name: { $regex: `^${paidBy.trim()}$`, $options: 'i' },
-      })
+      const member = group.members.find(
+        (name) => name.toLowerCase() === paidBy.trim().toLowerCase()
+      )
 
-      if (!person) {
-        return res.status(404).json({
+      if (!member) {
+        return res.status(400).json({
           success: false,
-          message: 'Payer does not exist in this group',
+          message: 'Payer must be a member of this group',
         })
       }
 
-      updates.paidBy = person.name
+      expense.paidBy = member
     }
 
-    const expense = await Expense.findByIdAndUpdate(
-      req.params.id,
-      updates,
-      { new: true, runValidators: true }
-    )
+    await expense.save()
 
-    if (!expense) {
-      return res.status(404).json({
-        success: false,
-        message: 'Expense not found',
-      })
-    }
-
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: 'Expense updated successfully',
       data: expense,
     })
   } catch (error) {
-    const status = error.name === 'CastError' ? 400 : 500
-
-    res.status(status).json({
+    return res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Unable to update expense',
     })
   }
 }
 
 export const deleteExpense = async (req, res) => {
   try {
-    const expense = await Expense.findByIdAndDelete(req.params.id)
+    const group = await findUserGroup(req.params.groupId, req.user._id)
+
+    if (!group) {
+      return res.status(404).json({
+        success: false,
+        message: 'Group not found',
+      })
+    }
+
+    const expense = await Expense.findOneAndDelete({
+      _id: req.params.expenseId,
+      group: group._id,
+    })
 
     if (!expense) {
       return res.status(404).json({
@@ -164,16 +210,14 @@ export const deleteExpense = async (req, res) => {
       })
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: 'Expense deleted successfully',
     })
   } catch (error) {
-    const status = error.name === 'CastError' ? 400 : 500
-
-    res.status(status).json({
+    return res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Unable to delete expense',
     })
   }
 }

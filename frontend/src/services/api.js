@@ -4,21 +4,39 @@ const REQUEST_TIMEOUT = 120000
 const GET_RETRY_DELAY = 2000
 const MAX_GET_ATTEMPTS = 2
 
-const sendRequest = async (endpoint, options) => {
+export const getToken = () => localStorage.getItem('token')
+
+export const setToken = (token) => {
+  localStorage.setItem('token', token)
+}
+
+export const clearToken = () => {
+  localStorage.removeItem('token')
+}
+
+const sendRequest = async (endpoint, options = {}) => {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT)
 
   try {
+    const token = getToken()
+
     const response = await fetch(`${API_URL}${endpoint}`, {
+      ...options,
       headers: {
         'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...options.headers,
       },
-      ...options,
       signal: controller.signal,
     })
 
     const data = await response.json().catch(() => ({}))
+
+    if (response.status === 401) {
+      clearToken()
+      window.dispatchEvent(new Event('auth:logout'))
+    }
 
     if (!response.ok) {
       const error = new Error(data.message || `Request failed (${response.status})`)
@@ -70,34 +88,49 @@ const request = async (endpoint, options = {}) => {
   throw lastError
 }
 
-export const getPeople = () => request('/people')
-
-export const addPerson = (name) =>
-  request('/people', {
+export const registerUser = (userData) =>
+  request('/auth/register', {
     method: 'POST',
-    body: JSON.stringify({ name }),
+    body: JSON.stringify(userData),
   })
 
-export const deletePerson = (id) =>
-  request(`/people/${id}`, {
+export const loginUser = (credentials) =>
+  request('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(credentials),
+  })
+
+export const getCurrentUser = () => request('/auth/me')
+
+export const getGroups = () => request('/groups')
+
+export const createGroup = (groupData) =>
+  request('/groups', {
+    method: 'POST',
+    body: JSON.stringify(groupData),
+  })
+
+export const deleteGroup = (id) =>
+  request(`/groups/${id}`, {
     method: 'DELETE',
   })
 
-export const getExpenses = () => request('/expenses')
+export const getExpenses = (groupId) =>
+  request(`/expenses/${groupId}/expenses`)
 
-export const addExpense = (expense) =>
-  request('/expenses', {
+export const addExpense = (groupId, expense) =>
+  request(`/expenses/${groupId}/expenses`, {
     method: 'POST',
     body: JSON.stringify(expense),
   })
 
-export const updateExpense = (id, updates) =>
-  request(`/expenses/${id}`, {
+export const updateExpense = (groupId, expenseId, updates) =>
+  request(`/expenses/${groupId}/expenses/${expenseId}`, {
     method: 'PUT',
     body: JSON.stringify(updates),
   })
 
-export const deleteExpense = (id) =>
-  request(`/expenses/${id}`, {
+export const deleteExpense = (groupId, expenseId) =>
+  request(`/expenses/${groupId}/expenses/${expenseId}`, {
     method: 'DELETE',
   })
