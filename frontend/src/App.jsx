@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import AuthPage from './pages/AuthPage'
+import GroupsPage from './pages/GroupsPage'
 import ExpensePage from './pages/ExpensePage'
 import {
   getCurrentUser,
@@ -8,11 +10,13 @@ import {
 
 function App() {
   const [user, setUser] = useState(null)
+  const [selectedGroup, setSelectedGroup] = useState(null)
   const [status, setStatus] = useState('checking')
 
   useEffect(() => {
     const handleLogout = () => {
       setUser(null)
+      setSelectedGroup(null)
       setStatus('login')
     }
 
@@ -46,10 +50,37 @@ function App() {
   }
 
   if (status === 'login') {
-    return <div>Authentication screen coming next...</div>
+    return (
+      <AuthPage
+        onLogin={(loggedInUser) => {
+          setUser(loggedInUser)
+          setStatus('authenticated')
+        }}
+      />
+    )
   }
 
-  return <ExpensePage user={user} />
+  if (selectedGroup) {
+    return (
+      <ExpensePage
+        group={selectedGroup}
+        onBack={() => setSelectedGroup(null)}
+      />
+    )
+  }
+
+  return (
+    <GroupsPage
+      user={user}
+      onOpenGroup={setSelectedGroup}
+      onLogout={() => {
+        clearToken()
+        setUser(null)
+        setSelectedGroup(null)
+        setStatus('login')
+      }}
+    />
+  )
 }
 
 export default App

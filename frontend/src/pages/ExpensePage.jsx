@@ -1,6 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Header from '../components/Header'
-import GroupSection from '../components/GroupSection'
 import ExpenseForm from '../components/ExpenseForm'
 import ExpenseList from '../components/ExpenseList'
 import BalanceSection from '../components/BalanceSection'
@@ -10,158 +9,67 @@ import {
   calculateBalances,
 } from '../utils/expenseCalculations'
 import {
-  getPeople,
-  addPerson,
-  deletePerson,
   getExpenses,
   addExpense,
   deleteExpense,
 } from '../services/api'
 import '../styles/ExpensePage.css'
 
-function ExpensePage() {
-  const [members, setMembers] = useState([])
+function ExpensePage({ group, onBack }) {
   const [expenses, setExpenses] = useState([])
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
 
-  async function loadData() {
+  const members = group.members
+
+  async function loadExpenses() {
     try {
       setStatus('loading')
       setError('')
 
-      const [peopleResponse, expensesResponse] = await Promise.all([
-        getPeople(),
-        getExpenses(),
-      ])
+      const response = await getExpenses(group._id)
 
-      setMembers(peopleResponse.data.map(person => person.name))
-      setExpenses(expensesResponse.data)
+      setExpenses(response.data)
       setStatus('ready')
     } catch (error) {
-      setError(error.message || 'Unable to connect to the server.')
+      setError(error.message || 'Unable to load expenses')
       setStatus('error')
     }
   }
 
   useEffect(() => {
-    loadData()
-  }, [])
+    loadExpenses()
+  }, [group._id])
 
   const totalSpent = calculateTotalSpent(expenses)
   const equalShare = calculateEqualShare(totalSpent, members.length)
   const balances = calculateBalances(members, expenses)
 
-  async function handleAddMember(name) {
-    try {
-      setError('')
-      const response = await addPerson(name)
-      setMembers(previousMembers => [...previousMembers, response.data.name])
-    } catch (error) {
-      setError(error.message)
-      throw error
-    }
-  }
-
-  async function handleRemoveMember(name) {
-    const hasExistingExpenses = expenses.some(
-      expense => expense.paidBy === name
-    )
-
-    if (hasExistingExpenses) {
-      const confirmed = window.confirm(
-        `${name} has recorded expenses. Removing them will also delete those expenses. Continue?`
-      )
-
-      if (!confirmed) return
-    }
-
-    try {
-      setError('')
-
-      const peopleResponse = await getPeople()
-      const matchingPerson = peopleResponse.data.find(
-        person => person.name === name
-      )
-
-      if (!matchingPerson) {
-        throw new Error('Person not found.')
-      }
-
-      await deletePerson(matchingPerson._id)
-
-      setMembers(previousMembers =>
-        previousMembers.filter(member => member !== name)
-      )
-
-      setExpenses(previousExpenses =>
-        previousExpenses.filter(expense => expense.paidBy !== name)
-      )
-    } catch (error) {
-      setError(error.message)
-    }
-  }
-
   async function handleAddExpense(expense) {
-    try {
-      setError('')
-      const response = await addExpense(expense)
-      setExpenses(previousExpenses => [response.data, ...previousExpenses])
-    } catch (error) {
-      setError(error.message)
-      throw error
-    }
+    const response = await addExpense(group._id, expense)
+
+    setExpenses(previous => [response.data, ...previous])
   }
 
   async function handleDeleteExpense(id) {
-    try {
-      setError('')
-      await deleteExpense(id)
+    await deleteExpense(group._id, id)
 
-      setExpenses(previousExpenses =>
-        previousExpenses.filter(expense => expense._id !== id)
-      )
-    } catch (error) {
-      setError(error.message)
-    }
+    setExpenses(previous =>
+      previous.filter(expense => expense._id !== id)
+    )
   }
 
   if (status === 'loading') {
-    return (
-      <main className="expense-page">
-        <div className="page-container">
-          <div className="connection-state">
-            <p className="eyebrow">YOUR SHARED HOME</p>
-            <h2>Preparing your household...</h2>
-            <p>
-              Connecting to the server and retrieving your latest expenses.
-              This may take a little longer if the server has been inactive.
-            </p>
-            <span className="connection-spinner" aria-label="Loading" />
-          </div>
-        </div>
-      </main>
-    )
+    return <div className="connection-state">Loading group expenses...</div>
   }
 
   if (status === 'error') {
     return (
-      <main className="expense-page">
-        <div className="page-container">
-          <div className="connection-state">
-            <p className="eyebrow">CONNECTION INTERRUPTED</p>
-            <h2>We couldn't reach your household.</h2>
-            <p>{error}</p>
-            <p>
-              Your data hasn't been replaced with empty information.
-              Check your connection and try again.
-            </p>
-            <button type="button" onClick={loadData}>
-              Try again
-            </button>
-          </div>
-        </div>
-      </main>
+      <div className="connection-state">
+        <p>{error}</p>
+        <button type="button" onClick={loadExpenses}>Try again</button>
+        <button type="button" onClick={onBack}>Back to groups</button>
+      </div>
     )
   }
 
@@ -170,42 +78,39 @@ function ExpensePage() {
       <div className="page-container">
         <Header />
 
+        <button type="button" onClick={onBack}>
+          ← Back to groups
+        </button>
+
         <section className="page-intro">
-          <p className="eyebrow">YOUR SHARED HOME</p>
-          <h1>
-            Living together.
-            <br />
-            <span>Keeping things fair.</span>
-          </h1>
+          <p className="eyebrow">YOUR GROUP LEDGER</p>
+          <h1>{group.name}</h1>
           <p className="intro-description">
-            Keep track of household expenses and make sure
-            everyone pays their fair share.
+            Track shared expenses and keep everyone's balance fair.
           </p>
         </section>
 
         {error && (
-          <p role="alert" className="form-error">
-            {error}
-          </p>
+          <p role="alert" className="form-error">{error}</p>
         )}
 
         <section className="dashboard-content">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">FLAT RENT GROUP</p>
-              <h2>The household ledger</h2>
+              <p className="eyebrow">GROUP MEMBERS</p>
+              <h2>The group ledger</h2>
             </div>
 
             <span className="member-count">
-              {members.length} {members.length === 1 ? 'member' : 'members'}
+              {members.length} members
             </span>
           </div>
 
-          <GroupSection
-            members={members}
-            onAddMember={handleAddMember}
-            onRemoveMember={handleRemoveMember}
-          />
+          <div className="group-members-list">
+            {members.map(member => (
+              <span key={member}>{member}</span>
+            ))}
+          </div>
 
           <ExpenseForm
             members={members}
