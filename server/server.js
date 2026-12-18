@@ -4,6 +4,8 @@ import cors from 'cors'
 import connectDB from './config/db.js'
 import personRoutes from './routes/personRoutes.js'
 import expenseRoutes from './routes/expenseRoutes.js'
+import authRoutes from './routes/authRoutes.js'
+import groupRoutes from './routes/groupRoutes.js'
 
 const app = express()
 
@@ -17,6 +19,8 @@ app.get('/api/health', (req, res) => {
   })
 })
 
+app.use('/api/auth', authRoutes)
+app.use('/api/groups', groupRoutes)
 app.use('/api/people', personRoutes)
 app.use('/api/expenses', expenseRoutes)
 
