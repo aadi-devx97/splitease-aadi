@@ -116,21 +116,21 @@ export const deleteGroup = (id) =>
   })
 
 export const getExpenses = (groupId) =>
-  request(`/expenses/${groupId}/expenses`)
+  request(`/groups/${groupId}/expenses`)
 
 export const addExpense = (groupId, expense) =>
-  request(`/expenses/${groupId}/expenses`, {
+  request(`/groups/${groupId}/expenses`, {
     method: 'POST',
     body: JSON.stringify(expense),
   })
 
 export const updateExpense = (groupId, expenseId, updates) =>
-  request(`/expenses/${groupId}/expenses/${expenseId}`, {
+  request(`/groups/${groupId}/expenses/${expenseId}`, {
     method: 'PUT',
     body: JSON.stringify(updates),
   })
 
 export const deleteExpense = (groupId, expenseId) =>
-  request(`/expenses/${groupId}/expenses/${expenseId}`, {
+  request(`/groups/${groupId}/expenses/${expenseId}`, {
     method: 'DELETE',
   })

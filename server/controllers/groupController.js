@@ -23,16 +23,22 @@ export const createGroup = async (req, res) => {
   try {
     const { name, members } = req.body
 
-    if (!name || !Array.isArray(members)) {
+    if (typeof name !== 'string' || !name.trim()) {
       return res.status(400).json({
         success: false,
-        message: 'Group name and members are required',
+        message: 'A valid group name is required',
+      })
+    }
+
+    if (!Array.isArray(members) || members.some(member => typeof member !== 'string')) {
+      return res.status(400).json({
+        success: false,
+        message: 'Members must be provided as a list of names',
       })
     }
 
     const cleanedMembers = members
-      .filter((member) => typeof member === 'string')
-      .map((member) => member.trim())
+      .map(member => member.trim())
       .filter(Boolean)
 
     if (cleanedMembers.length < 2 || cleanedMembers.length > 6) {
@@ -42,8 +48,19 @@ export const createGroup = async (req, res) => {
       })
     }
 
+    const uniqueMembers = new Set(
+      cleanedMembers.map(member => member.toLowerCase())
+    )
+
+    if (uniqueMembers.size !== cleanedMembers.length) {
+      return res.status(400).json({
+        success: false,
+        message: 'Duplicate member names are not allowed',
+      })
+    }
+
     const group = await Group.create({
-      name,
+      name: name.trim(),
       members: cleanedMembers,
       owner: req.user._id,
     })
