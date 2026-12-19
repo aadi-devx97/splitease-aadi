@@ -1,18 +1,68 @@
 import { useState } from 'react'
 import '../styles/ExpenseList.css'
 
-function ExpenseList({ expenses, onDeleteExpense }) {
+function ExpenseList({ expenses, onDeleteExpense, onUpdateExpense }) {
   const [deletingId, setDeletingId] = useState(null)
+  const [editingId, setEditingId] = useState(null)
+  const [description, setDescription] = useState('')
+  const [amount, setAmount] = useState('')
+  const [paidBy, setPaidBy] = useState('')
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
 
   const totalSpent = expenses.reduce(
     (total, expense) => total + expense.amount,
     0
   )
 
+  function startEditing(expense) {
+    setEditingId(expense._id)
+    setDescription(expense.description)
+    setAmount(String(expense.amount))
+    setPaidBy(expense.paidBy)
+    setError('')
+  }
+
+  function cancelEditing() {
+    setEditingId(null)
+    setDescription('')
+    setAmount('')
+    setPaidBy('')
+    setError('')
+  }
+
+  async function handleUpdate(id) {
+    const numericAmount = Number(amount)
+
+    if (!description.trim() || !Number.isFinite(numericAmount) || numericAmount <= 0 || !paidBy) {
+      setError('Enter a valid description, amount and payer.')
+      return
+    }
+
+    try {
+      setSaving(true)
+      setError('')
+
+      await onUpdateExpense(id, {
+        description: description.trim(),
+        amount: numericAmount,
+        paidBy,
+      })
+
+      cancelEditing()
+    } catch (error) {
+      setError(error.message || 'Unable to update expense.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
   async function handleDelete(id) {
     try {
       setDeletingId(id)
       await onDeleteExpense(id)
+    } catch (error) {
+      setError(error.message || 'Unable to delete expense.')
     } finally {
       setDeletingId(null)
     }
@@ -31,6 +81,8 @@ function ExpenseList({ expenses, onDeleteExpense }) {
         </span>
       </div>
 
+      {error && <p className="form-error" role="alert">{error}</p>}
+
       {expenses.length === 0 ? (
         <div className="expense-empty">
           <p>No expenses recorded yet.</p>
@@ -43,37 +95,93 @@ function ExpenseList({ expenses, onDeleteExpense }) {
               <span>DESCRIPTION</span>
               <span>PAID BY</span>
               <span>AMOUNT</span>
-              <span></span>
+              <span>ACTIONS</span>
             </div>
 
             {expenses.map(expense => {
               const isDeleting = deletingId === expense._id
+              const isEditing = editingId === expense._id
 
               return (
                 <div className="expense-row" key={expense._id}>
-                  <div className="expense-description">
-                    <span className="expense-icon">₹</span>
-                    <span>{expense.description}</span>
-                  </div>
+                  {isEditing ? (
+                    <>
+                      <input
+                        value={description}
+                        onChange={event => setDescription(event.target.value)}
+                        aria-label="Expense description"
+                      />
 
-                  <span className="expense-payer">{expense.paidBy}</span>
+                      <input
+                        value={paidBy}
+                        onChange={event => setPaidBy(event.target.value)}
+                        aria-label="Paid by"
+                      />
 
-                  <span className="expense-amount">
-                    ₹{expense.amount.toLocaleString('en-IN', {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                  </span>
+                      <input
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        value={amount}
+                        onChange={event => setAmount(event.target.value)}
+                        aria-label="Expense amount"
+                      />
 
-                  <button
-                    type="button"
-                    className="delete-expense"
-                    onClick={() => handleDelete(expense._id)}
-                    disabled={deletingId !== null}
-                    aria-label={`Delete ${expense.description}`}
-                  >
-                    {isDeleting ? 'Deleting...' : 'Delete'}
-                  </button>
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => handleUpdate(expense._id)}
+                          disabled={saving}
+                        >
+                          {saving ? 'Saving...' : 'Save'}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={cancelEditing}
+                          disabled={saving}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="expense-description">
+                        <span className="expense-icon">₹</span>
+                        <span>{expense.description}</span>
+                      </div>
+
+                      <span className="expense-payer">{expense.paidBy}</span>
+
+                      <span className="expense-amount">
+                        ₹{expense.amount.toLocaleString('en-IN', {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
+                      </span>
+
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => startEditing(expense)}
+                          disabled={editingId !== null || deletingId !== null}
+                        >
+                          Edit
+                        </button>
+
+                        <button
+                          type="button"
+                          className="delete-expense"
+                          onClick={() => handleDelete(expense._id)}
+                          disabled={editingId !== null || deletingId !== null}
+                          aria-label={`Delete ${expense.description}`}
+                        >
+                          {isDeleting ? 'Deleting...' : 'Delete'}
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
               )
             })}

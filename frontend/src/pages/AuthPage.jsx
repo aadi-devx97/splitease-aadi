@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { loginUser, registerUser, setToken } from '../services/api'
+import '../styles/AuthPage.css'
 
 function AuthPage({ onLogin }) {
   const [isRegistering, setIsRegistering] = useState(false)
@@ -28,6 +29,14 @@ function AuthPage({ onLogin }) {
     }
   }
 
+  function switchMode() {
+    setIsRegistering(previous => !previous)
+    setName('')
+    setEmail('')
+    setPassword('')
+    setError('')
+  }
+
   return (
     <main className="auth-page">
       <div className="auth-card">
@@ -54,7 +63,7 @@ function AuthPage({ onLogin }) {
                 type="text"
                 placeholder="Enter your name"
                 value={name}
-                onChange={(event) => setName(event.target.value)}
+                onChange={event => setName(event.target.value)}
                 required
                 minLength={2}
                 maxLength={50}
@@ -69,7 +78,7 @@ function AuthPage({ onLogin }) {
               type="email"
               placeholder="you@example.com"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={event => setEmail(event.target.value)}
               required
             />
           </div>
@@ -81,16 +90,14 @@ function AuthPage({ onLogin }) {
               type="password"
               placeholder="At least 6 characters"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={event => setPassword(event.target.value)}
               required
               minLength={6}
             />
           </div>
 
           {error && (
-            <p className="auth-error" role="alert">
-              {error}
-            </p>
+            <p className="auth-error" role="alert">{error}</p>
           )}
 
           <button
@@ -111,13 +118,7 @@ function AuthPage({ onLogin }) {
             ? 'Already have an account?'
             : "Don't have an account?"}
 
-          <button
-            type="button"
-            onClick={() => {
-              setIsRegistering(!isRegistering)
-              setError('')
-            }}
-          >
+          <button type="button" onClick={switchMode}>
             {isRegistering ? 'Log in' : 'Sign up'}
           </button>
         </div>

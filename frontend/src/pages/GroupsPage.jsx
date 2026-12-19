@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getGroups, createGroup, deleteGroup, clearToken } from '../services/api'
+import '../styles/GroupsPage.css'
 
 function GroupsPage({ user, onOpenGroup, onLogout }) {
   const [groups, setGroups] = useState([])

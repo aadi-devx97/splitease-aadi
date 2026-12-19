@@ -1,6 +1,6 @@
 import '../styles/Header.css'
 
-function Header() {
+function Header({ groupName = 'Split expenses' }) {
   return (
     <header className="app-header">
       <div className="brand">
@@ -10,7 +10,7 @@ function Header() {
 
       <div className="header-label">
         <span className="status-dot"></span>
-        Flat Rent
+        {groupName}
       </div>
     </header>
   )

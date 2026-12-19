@@ -11,6 +11,7 @@ import {
 import {
   getExpenses,
   addExpense,
+  updateExpense,
   deleteExpense,
 } from '../services/api'
 import '../styles/ExpensePage.css'
@@ -47,8 +48,17 @@ function ExpensePage({ group, onBack }) {
 
   async function handleAddExpense(expense) {
     const response = await addExpense(group._id, expense)
-
     setExpenses(previous => [response.data, ...previous])
+  }
+
+  async function handleUpdateExpense(id, updatedData) {
+    const response = await updateExpense(group._id, id, updatedData)
+
+    setExpenses(previous =>
+      previous.map(expense =>
+        expense._id === id ? response.data : expense
+      )
+    )
   }
 
   async function handleDeleteExpense(id) {
@@ -76,7 +86,7 @@ function ExpensePage({ group, onBack }) {
   return (
     <main className="expense-page">
       <div className="page-container">
-        <Header />
+        <Header groupName={group.name} />
 
         <button type="button" onClick={onBack}>
           ← Back to groups
@@ -119,6 +129,8 @@ function ExpensePage({ group, onBack }) {
 
           <ExpenseList
             expenses={expenses}
+            members={members}
+            onUpdateExpense={handleUpdateExpense}
             onDeleteExpense={handleDeleteExpense}
           />
 
