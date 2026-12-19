@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import '../styles/ExpenseList.css'
 
-function ExpenseList({ expenses, onDeleteExpense, onUpdateExpense }) {
+function ExpenseList({ expenses, members, onDeleteExpense, onUpdateExpense }) {
   const [deletingId, setDeletingId] = useState(null)
   const [editingId, setEditingId] = useState(null)
   const [description, setDescription] = useState('')
@@ -34,8 +34,13 @@ function ExpenseList({ expenses, onDeleteExpense, onUpdateExpense }) {
   async function handleUpdate(id) {
     const numericAmount = Number(amount)
 
-    if (!description.trim() || !Number.isFinite(numericAmount) || numericAmount <= 0 || !paidBy) {
-      setError('Enter a valid description, amount and payer.')
+    if (
+      !description.trim() ||
+      !Number.isFinite(numericAmount) ||
+      numericAmount <= 0 ||
+      !members.includes(paidBy)
+    ) {
+      setError('Enter a valid description, amount and group member.')
       return
     }
 
@@ -60,6 +65,7 @@ function ExpenseList({ expenses, onDeleteExpense, onUpdateExpense }) {
   async function handleDelete(id) {
     try {
       setDeletingId(id)
+      setError('')
       await onDeleteExpense(id)
     } catch (error) {
       setError(error.message || 'Unable to delete expense.')
@@ -81,7 +87,11 @@ function ExpenseList({ expenses, onDeleteExpense, onUpdateExpense }) {
         </span>
       </div>
 
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
 
       {expenses.length === 0 ? (
         <div className="expense-empty">
@@ -112,11 +122,17 @@ function ExpenseList({ expenses, onDeleteExpense, onUpdateExpense }) {
                         aria-label="Expense description"
                       />
 
-                      <input
+                      <select
                         value={paidBy}
                         onChange={event => setPaidBy(event.target.value)}
                         aria-label="Paid by"
-                      />
+                      >
+                        {members.map(member => (
+                          <option key={member} value={member}>
+                            {member}
+                          </option>
+                        ))}
+                      </select>
 
                       <input
                         type="number"
@@ -127,7 +143,7 @@ function ExpenseList({ expenses, onDeleteExpense, onUpdateExpense }) {
                         aria-label="Expense amount"
                       />
 
-                      <div>
+                      <div className="expense-actions">
                         <button
                           type="button"
                           onClick={() => handleUpdate(expense._id)}
@@ -161,7 +177,7 @@ function ExpenseList({ expenses, onDeleteExpense, onUpdateExpense }) {
                         })}
                       </span>
 
-                      <div>
+                      <div className="expense-actions">
                         <button
                           type="button"
                           onClick={() => startEditing(expense)}

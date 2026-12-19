@@ -1,3 +1,4 @@
+import mongoose from 'mongoose'
 import Group from '../models/Group.js'
 import Expense from '../models/Expense.js'
 
@@ -21,25 +22,39 @@ export const getGroups = async (req, res) => {
 
 export const createGroup = async (req, res) => {
   try {
-    const { name, members } = req.body
+    const { name, members } = req.body || {}
 
-    if (typeof name !== 'string' || !name.trim()) {
+    if (
+      typeof name !== 'string' ||
+      !name.trim() ||
+      name.trim().length > 60
+    ) {
       return res.status(400).json({
         success: false,
-        message: 'A valid group name is required',
+        message: 'Group name must contain between 1 and 60 characters',
       })
     }
 
-    if (!Array.isArray(members) || members.some(member => typeof member !== 'string')) {
+    if (
+      !Array.isArray(members) ||
+      members.some(member => typeof member !== 'string')
+    ) {
       return res.status(400).json({
         success: false,
         message: 'Members must be provided as a list of names',
       })
     }
 
-    const cleanedMembers = members
-      .map(member => member.trim())
-      .filter(Boolean)
+    const cleanedMembers = members.map(member => member.trim())
+
+    if (
+      cleanedMembers.some(member => !member || member.length > 50)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Member names must contain between 1 and 50 characters',
+      })
+    }
 
     if (cleanedMembers.length < 2 || cleanedMembers.length > 6) {
       return res.status(400).json({
@@ -70,15 +85,22 @@ export const createGroup = async (req, res) => {
       group,
     })
   } catch (error) {
-    return res.status(400).json({
+    return res.status(500).json({
       success: false,
-      message: error.message || 'Unable to create group',
+      message: 'Unable to create group',
     })
   }
 }
 
 export const deleteGroup = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({
+        success: false,
+        message: 'Group not found',
+      })
+    }
+
     const group = await Group.findOne({
       _id: req.params.id,
       owner: req.user._id,

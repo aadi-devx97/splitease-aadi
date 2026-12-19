@@ -12,23 +12,58 @@ const generateToken = (userId) => {
 
 export const registerUser = async (req, res) => {
   try {
-    const { name, email, password } = req.body
+    const { name, email, password } = req.body || {}
 
-    if (!name || !email || !password) {
+    if (
+      typeof name !== 'string' ||
+      typeof email !== 'string' ||
+      typeof password !== 'string'
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Name, email and password must be valid text values',
+      })
+    }
+
+    const normalizedName = name.trim()
+    const normalizedEmail = email.trim().toLowerCase()
+
+    if (!normalizedName || !normalizedEmail || !password) {
       return res.status(400).json({
         success: false,
         message: 'Name, email and password are required',
       })
     }
 
-    if (password.length < 6) {
+    if (normalizedName.length < 2 || normalizedName.length > 50) {
       return res.status(400).json({
         success: false,
-        message: 'Password must contain at least 6 characters',
+        message: 'Name must contain between 2 and 50 characters',
       })
     }
 
-    const normalizedEmail = email.trim().toLowerCase()
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+    if (!emailPattern.test(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please enter a valid email address',
+      })
+    }
+
+    if (normalizedEmail.length > 254) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email address is too long',
+      })
+    }
+
+    if (password.length < 6 || password.length > 128) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password must contain between 6 and 128 characters',
+      })
+    }
 
     const existingUser = await User.findOne({
       email: normalizedEmail,
@@ -44,7 +79,7 @@ export const registerUser = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 12)
 
     const user = await User.create({
-      name,
+      name: normalizedName,
       email: normalizedEmail,
       password: hashedPassword,
     })
@@ -77,12 +112,17 @@ export const registerUser = async (req, res) => {
 
 export const loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body
+    const { email, password } = req.body || {}
 
-    if (!email || !password) {
+    if (
+      typeof email !== 'string' ||
+      typeof password !== 'string' ||
+      !email.trim() ||
+      !password
+    ) {
       return res.status(400).json({
         success: false,
-        message: 'Email and password are required',
+        message: 'Valid email and password are required',
       })
     }
 
@@ -131,19 +171,12 @@ export const loginUser = async (req, res) => {
 }
 
 export const getCurrentUser = async (req, res) => {
-  try {
-    return res.status(200).json({
-      success: true,
-      user: {
-        id: req.user._id,
-        name: req.user.name,
-        email: req.user.email,
-      },
-    })
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: 'Unable to retrieve user information',
-    })
-  }
+  return res.status(200).json({
+    success: true,
+    user: {
+      id: req.user._id,
+      name: req.user.name,
+      email: req.user.email,
+    },
+  })
 }

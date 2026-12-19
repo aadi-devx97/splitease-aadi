@@ -1,7 +1,12 @@
+import mongoose from 'mongoose'
 import Expense from '../models/Expense.js'
 import Group from '../models/Group.js'
 
+const isValidId = (id) => mongoose.Types.ObjectId.isValid(id)
+
 const findUserGroup = async (groupId, userId) => {
+  if (!isValidId(groupId)) return null
+
   return Group.findOne({
     _id: groupId,
     owner: userId,
@@ -38,8 +43,6 @@ export const getExpenses = async (req, res) => {
 
 export const addExpense = async (req, res) => {
   try {
-    const { description, amount, paidBy } = req.body
-
     const group = await findUserGroup(req.params.groupId, req.user._id)
 
     if (!group) {
@@ -49,15 +52,18 @@ export const addExpense = async (req, res) => {
       })
     }
 
+    const { description, amount, paidBy } = req.body || {}
+
     if (
       typeof description !== 'string' ||
       !description.trim() ||
+      description.trim().length > 100 ||
       typeof paidBy !== 'string' ||
       !paidBy.trim()
     ) {
       return res.status(400).json({
         success: false,
-        message: 'Description and payer are required',
+        message: 'Valid description and payer are required',
       })
     }
 
@@ -71,7 +77,7 @@ export const addExpense = async (req, res) => {
     }
 
     const member = group.members.find(
-      (name) => name.toLowerCase() === paidBy.trim().toLowerCase()
+      name => name.toLowerCase() === paidBy.trim().toLowerCase()
     )
 
     if (!member) {
@@ -112,6 +118,13 @@ export const updateExpense = async (req, res) => {
       })
     }
 
+    if (!isValidId(req.params.expenseId)) {
+      return res.status(404).json({
+        success: false,
+        message: 'Expense not found',
+      })
+    }
+
     const expense = await Expense.findOne({
       _id: req.params.expenseId,
       group: group._id,
@@ -124,13 +137,17 @@ export const updateExpense = async (req, res) => {
       })
     }
 
-    const { description, amount, paidBy } = req.body
+    const { description, amount, paidBy } = req.body || {}
 
     if (description !== undefined) {
-      if (typeof description !== 'string' || !description.trim()) {
+      if (
+        typeof description !== 'string' ||
+        !description.trim() ||
+        description.trim().length > 100
+      ) {
         return res.status(400).json({
           success: false,
-          message: 'Description cannot be empty',
+          message: 'Description must contain between 1 and 100 characters',
         })
       }
 
@@ -159,7 +176,7 @@ export const updateExpense = async (req, res) => {
       }
 
       const member = group.members.find(
-        (name) => name.toLowerCase() === paidBy.trim().toLowerCase()
+        name => name.toLowerCase() === paidBy.trim().toLowerCase()
       )
 
       if (!member) {
@@ -195,6 +212,13 @@ export const deleteExpense = async (req, res) => {
       return res.status(404).json({
         success: false,
         message: 'Group not found',
+      })
+    }
+
+    if (!isValidId(req.params.expenseId)) {
+      return res.status(404).json({
+        success: false,
+        message: 'Expense not found',
       })
     }
 

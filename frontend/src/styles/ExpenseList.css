@@ -1,58 +1,92 @@
-.expense-list {
-  margin-top: 30px;
+.expense-list-section {
+  margin-top: 35px;
   padding: 26px;
   background: #fffdf8;
   border: 1px solid #e4dfd5;
   border-radius: 6px;
 }
 
-.expense-list h2 {
-  margin-bottom: 22px;
+.expense-list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.expense-list-heading h3 {
+  margin-top: 5px;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 25px;
   font-weight: 400;
 }
 
-.expense-list-header,
-.expense-item {
+.expense-count {
+  color: #898273;
+  font-size: 12px;
+}
+
+.expense-table-header,
+.expense-row {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(90px, 1fr) minmax(90px, 1fr) auto;
   gap: 14px;
   align-items: center;
 }
 
-.expense-list-header {
+.expense-table-header {
   padding-bottom: 12px;
   border-bottom: 1px solid #e4dfd5;
   color: #898273;
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.7px;
 }
 
-.expense-item {
+.expense-row {
   padding: 17px 0;
   border-bottom: 1px solid #eee9e0;
   font-size: 13px;
 }
 
-.expense-item:last-child {
-  border-bottom: none;
-}
-
-.expense-item > * {
+.expense-row > * {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
+.expense-description {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.expense-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #f3e8e2;
+  color: #a36f50;
+}
+
+.expense-payer {
+  color: #777365;
+}
+
+.expense-amount {
+  font-weight: 700;
+}
+
 .expense-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 7px;
 }
 
-.expense-actions button,
-.expense-edit-form button {
+.expense-actions button {
   padding: 7px 10px;
   border: 1px solid #d2c8b9;
   border-radius: 4px;
@@ -67,58 +101,34 @@
   background: #f3e8e2;
 }
 
-.expense-actions button:last-child {
+.expense-actions .delete-expense {
   color: #a34a3d;
 }
 
-.expense-edit-form {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
-  gap: 10px;
-  align-items: end;
-  padding: 16px;
-  background: #f8f4ec;
-  border-radius: 5px;
+.expense-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
-.expense-edit-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  color: #898273;
-  font-size: 11px;
-  font-weight: 650;
-}
-
-.expense-edit-form input,
-.expense-edit-form select {
+.expense-row input,
+.expense-row select {
   width: 100%;
   min-width: 0;
-  padding: 10px;
+  padding: 9px;
   border: 1px solid #ded7ca;
   border-radius: 4px;
   background: white;
   color: #292820;
   outline: none;
+  font-size: 12px;
 }
 
-.expense-edit-form input:focus,
-.expense-edit-form select:focus {
+.expense-row input:focus,
+.expense-row select:focus {
   border-color: #a36f50;
 }
 
-.expense-edit-form button {
-  padding: 10px 13px;
-  background: #292820;
-  color: white;
-}
-
-.expense-edit-form button:hover {
-  background: #a36f50;
-}
-
-.expense-total {
+.expense-list-total {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -129,25 +139,46 @@
   font-weight: 700;
 }
 
+.expense-empty {
+  padding: 35px 15px;
+  text-align: center;
+  color: #777365;
+}
+
+.expense-empty p {
+  font-weight: 600;
+}
+
+.expense-empty span {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
 @media (max-width: 700px) {
-  .expense-list {
+  .expense-list-section {
     padding: 18px;
   }
 
-  .expense-list-header {
+  .expense-table-header {
     display: none;
   }
 
-  .expense-item {
+  .expense-row {
     grid-template-columns: 1fr 1fr;
     gap: 12px;
+  }
+
+  .expense-description {
+    grid-column: 1 / -1;
   }
 
   .expense-actions {
     grid-column: 1 / -1;
   }
 
-  .expense-edit-form {
-    grid-template-columns: 1fr;
+  .expense-list-heading {
+    align-items: flex-start;
+    gap: 10px;
   }
 }
