@@ -10,20 +10,29 @@ function GroupsPage({ user, onOpenGroup, onLogout }) {
   const [error, setError] = useState('')
   const [creating, setCreating] = useState(false)
 
-  async function loadGroups() {
-    try {
-      setError('')
-      const response = await getGroups()
-      setGroups(response.groups)
-    } catch (error) {
-      setError(error.message || 'Unable to load groups')
-    } finally {
-      setLoading(false)
-    }
-  }
-
   useEffect(() => {
-    loadGroups()
+    let ignore = false
+
+    getGroups()
+      .then(response => {
+        if (!ignore) {
+          setGroups(response.groups)
+        }
+      })
+      .catch(error => {
+        if (!ignore) {
+          setError(error.message || 'Unable to load groups')
+        }
+      })
+      .finally(() => {
+        if (!ignore) {
+          setLoading(false)
+        }
+      })
+
+    return () => {
+      ignore = true
+    }
   }, [])
 
   function updateMember(index, value) {
@@ -137,8 +146,8 @@ function GroupsPage({ user, onOpenGroup, onLogout }) {
             onChange={event => setName(event.target.value)}
             placeholder="e.g. Goa Trip"
             required
-            minLength={2}
-            maxLength={50}
+            minLength={1}
+            maxLength={60}
           />
 
           <div className="members-heading">

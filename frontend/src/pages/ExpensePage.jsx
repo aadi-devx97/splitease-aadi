@@ -23,7 +23,29 @@ function ExpensePage({ group, onBack }) {
 
   const members = group.members
 
-  async function loadExpenses() {
+  useEffect(() => {
+    let ignore = false
+
+    getExpenses(group._id)
+      .then(response => {
+        if (!ignore) {
+          setExpenses(response.data)
+          setStatus('ready')
+        }
+      })
+      .catch(error => {
+        if (!ignore) {
+          setError(error.message || 'Unable to load expenses')
+          setStatus('error')
+        }
+      })
+
+    return () => {
+      ignore = true
+    }
+  }, [group._id])
+
+  async function handleRetry() {
     try {
       setStatus('loading')
       setError('')
@@ -37,10 +59,6 @@ function ExpensePage({ group, onBack }) {
       setStatus('error')
     }
   }
-
-  useEffect(() => {
-    loadExpenses()
-  }, [group._id])
 
   const totalSpent = calculateTotalSpent(expenses)
   const equalShare = calculateEqualShare(totalSpent, members.length)
@@ -77,7 +95,7 @@ function ExpensePage({ group, onBack }) {
     return (
       <div className="connection-state">
         <p>{error}</p>
-        <button type="button" onClick={loadExpenses}>Try again</button>
+        <button type="button" onClick={handleRetry}>Try again</button>
         <button type="button" onClick={onBack}>Back to groups</button>
       </div>
     )

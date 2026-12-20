@@ -76,7 +76,7 @@ function ExpenseForm({ members, onAddExpense }) {
                 setDescription(event.target.value)
                 setError('')
               }}
-              maxLength={80}
+              maxLength={100}
             />
           </div>
 

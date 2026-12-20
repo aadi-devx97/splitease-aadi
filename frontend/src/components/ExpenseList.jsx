@@ -120,6 +120,7 @@ function ExpenseList({ expenses, members, onDeleteExpense, onUpdateExpense }) {
                         value={description}
                         onChange={event => setDescription(event.target.value)}
                         aria-label="Expense description"
+                        maxLength={100}
                       />
 
                       <select

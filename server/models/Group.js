@@ -6,8 +6,8 @@ const groupSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Group name is required'],
       trim: true,
-      minlength: [2, 'Group name must contain at least 2 characters'],
-      maxlength: [50, 'Group name cannot exceed 50 characters'],
+      minlength: [1, 'Group name must contain at least 1 character'],
+      maxlength: [60, 'Group name cannot exceed 60 characters'],
     },
 
     owner: {
