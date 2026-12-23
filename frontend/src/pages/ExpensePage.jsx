@@ -3,6 +3,7 @@ import Header from '../components/Header'
 import ExpenseForm from '../components/ExpenseForm'
 import ExpenseList from '../components/ExpenseList'
 import BalanceSection from '../components/BalanceSection'
+import SettlementSection from '../components/SettlementSection'
 import {
   calculateTotalSpent,
   calculateEqualShare,
@@ -20,6 +21,7 @@ function ExpensePage({ group, onBack }) {
   const [expenses, setExpenses] = useState([])
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
+  const [refreshKey, setRefreshKey] = useState(0)
 
   const members = group.members
 
@@ -66,7 +68,9 @@ function ExpensePage({ group, onBack }) {
 
   async function handleAddExpense(expense) {
     const response = await addExpense(group._id, expense)
+
     setExpenses(previous => [response.data, ...previous])
+    setRefreshKey(previous => previous + 1)
   }
 
   async function handleUpdateExpense(id, updatedData) {
@@ -77,6 +81,8 @@ function ExpensePage({ group, onBack }) {
         expense._id === id ? response.data : expense
       )
     )
+
+    setRefreshKey(previous => previous + 1)
   }
 
   async function handleDeleteExpense(id) {
@@ -85,6 +91,8 @@ function ExpensePage({ group, onBack }) {
     setExpenses(previous =>
       previous.filter(expense => expense._id !== id)
     )
+
+    setRefreshKey(previous => previous + 1)
   }
 
   if (status === 'loading') {
@@ -156,6 +164,11 @@ function ExpensePage({ group, onBack }) {
             balances={balances}
             totalSpent={totalSpent}
             equalShare={equalShare}
+          />
+
+          <SettlementSection
+            groupId={group._id}
+            refreshKey={refreshKey}
           />
         </section>
       </div>

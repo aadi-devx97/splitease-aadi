@@ -134,3 +134,6 @@ export const deleteExpense = (groupId, expenseId) =>
   request(`/groups/${groupId}/expenses/${expenseId}`, {
     method: 'DELETE',
   })
+
+export const getSettlements = (groupId) =>
+  request(`/groups/${groupId}/settlements`)

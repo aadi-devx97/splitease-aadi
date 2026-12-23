@@ -1,0 +1,260 @@
+.settlement-section {
+  margin-top: 42px;
+  padding: 32px;
+  border: 1px solid #ded7ca;
+  background: #fffdf8;
+}
+
+.settlement-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.settlement-heading .eyebrow {
+  margin-bottom: 10px;
+}
+
+.settlement-heading h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: -0.7px;
+}
+
+.settlement-description {
+  margin-top: 10px;
+  color: #777365;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.settlement-status {
+  flex-shrink: 0;
+  padding: 9px 13px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.settlement-status.is-settled {
+  background: #e8efe5;
+  color: #426548;
+}
+
+.settlement-status.is-pending {
+  background: #f6eadc;
+  color: #95633e;
+}
+
+.settlement-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.settlement-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid #e5ded2;
+  background: #faf7f0;
+}
+
+.settlement-summary span {
+  color: #777365;
+  font-size: 12px;
+}
+
+.settlement-summary strong {
+  color: #292820;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 25px;
+  font-weight: 400;
+}
+
+.settlement-balances,
+.settlement-payments {
+  margin-top: 34px;
+}
+
+.settlement-balances h4,
+.settlement-payments h4 {
+  margin-bottom: 16px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px;
+  font-weight: 400;
+}
+
+.settlement-balance-row,
+.settlement-payment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid #e9e2d7;
+}
+
+.settlement-member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.settlement-avatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: #eee5d8;
+  color: #8d6247;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+}
+
+.settlement-member strong {
+  overflow-wrap: anywhere;
+  color: #39372f;
+  font-size: 13px;
+}
+
+.settlement-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.settlement-result strong {
+  font-size: 13px;
+}
+
+.settlement-result span {
+  color: #888173;
+  font-size: 11px;
+}
+
+.settlement-positive {
+  color: #527553;
+}
+
+.settlement-negative {
+  color: #b35b4e;
+}
+
+.settlement-neutral {
+  color: #777365;
+}
+
+.settlement-payment-row > div {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.settlement-payment-row > div span {
+  color: #888173;
+}
+
+.settlement-payment-amount {
+  flex-shrink: 0;
+  color: #527553;
+  font-size: 14px;
+}
+
+.settlement-complete,
+.settlement-empty {
+  padding: 22px;
+  border: 1px solid #e5ded2;
+  background: #faf7f0;
+  color: #527553;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.settlement-empty {
+  margin-top: 28px;
+  color: #777365;
+}
+
+.settlement-empty h4 {
+  margin-bottom: 8px;
+  color: #39372f;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.settlement-loading {
+  width: 25px;
+  height: 25px;
+  margin-top: 22px;
+  border: 3px solid #e5ded2;
+  border-top-color: #a36f50;
+  border-radius: 50%;
+  animation: settlement-spin 0.8s linear infinite;
+}
+
+.settlement-error {
+  margin-top: 14px;
+  color: #b33e35;
+  font-size: 13px;
+}
+
+.settlement-section button {
+  margin-top: 18px;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 3px;
+  background: #292820;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.settlement-section button:hover {
+  background: #a36f50;
+}
+
+@keyframes settlement-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .settlement-section {
+    padding: 22px 18px;
+  }
+
+  .settlement-heading {
+    flex-direction: column;
+  }
+
+  .settlement-heading h3 {
+    font-size: 28px;
+  }
+
+  .settlement-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .settlement-summary > div {
+    padding: 16px;
+  }
+
+  .settlement-summary strong {
+    font-size: 23px;
+  }
+
+  .settlement-payment-row {
+    align-items: flex-start;
+  }
+}
