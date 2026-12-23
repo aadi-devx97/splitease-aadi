@@ -80,3 +80,31 @@ test('settlements never contain more than members minus one payments', () => {
 
   assert.ok(payments.length <= members.length - 1)
 })
+
+test('splits amounts with remainder cents without losing money', () => {
+  const members = ['A', 'B', 'C']
+  const expenses = [
+    { amount: 100, paidBy: 'A' },
+  ]
+
+  const summary = calculateSettlementSummary(members, expenses)
+  const payments = calculateSettlements(members, expenses)
+
+  const totalBalanceCents = summary.balances.reduce(
+    (total, person) => total + Math.round(person.balance * 100),
+    0
+  )
+
+  const totalSettlementCents = payments.reduce(
+    (total, payment) => total + Math.round(payment.amount * 100),
+    0
+  )
+
+  assert.equal(totalBalanceCents, 0)
+  assert.equal(totalSettlementCents, 6666)
+
+  assert.deepEqual(
+    summary.balances.map(person => Math.round(person.balance * 100)),
+    [6666, -3333, -3333]
+  )
+})
